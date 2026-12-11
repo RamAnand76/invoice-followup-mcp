@@ -7,7 +7,7 @@ dependencies = ["mcp>=2,<3"]
 
 [project.optional-dependencies]
 agent = ["openai>=1.40"]
-dev = ["pytest>=8", "ruff>=0.6", "pip-audit>=2.7"]
+dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
 invoice-followup-mcp = "invoice_agent.server:main"

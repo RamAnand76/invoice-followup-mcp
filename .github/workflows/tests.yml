@@ -16,10 +16,24 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install --upgrade pip setuptools
+      - run: python -m pip install --upgrade pip
       - run: pip install -e ".[agent,dev]"
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
-      - name: Check dependencies for known vulnerabilities
-        run: pip-audit --skip-editable
+
+  audit:
+    # Checks only what the app installs, not the test and lint tools.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m venv /tmp/app
+          /tmp/app/bin/pip install --upgrade pip
+          /tmp/app/bin/pip install ".[agent]"
+          /tmp/app/bin/pip freeze --exclude-editable | grep -v '^invoice-followup-mcp' > runtime-requirements.txt
+          pip install pip-audit
+          pip-audit --strict -r runtime-requirements.txt
